@@ -3,8 +3,11 @@
 package client
 
 import (
+	context "context"
+
 	core "github.com/auth0/myorganization-go/v2/core"
 	internal "github.com/auth0/myorganization-go/v2/internal"
+	option "github.com/auth0/myorganization-go/v2/option"
 	client "github.com/auth0/myorganization-go/v2/organization/configuration/client"
 	domainsclient "github.com/auth0/myorganization-go/v2/organization/domains/client"
 	identityprovidersclient "github.com/auth0/myorganization-go/v2/organization/identityproviders/client"
@@ -16,6 +19,7 @@ import (
 )
 
 type Client struct {
+	WithRawResponse   *RawClient
 	Configuration     *client.Client
 	UserStores        *userstores.Client
 	Domains           *domainsclient.Client
@@ -40,13 +44,36 @@ func NewClient(options *core.RequestOptions) *Client {
 		Memberships:       memberships.NewClient(options),
 		Invitations:       invitationsclient.NewClient(options),
 		Roles:             roles.NewClient(options),
+		WithRawResponse:   NewRawClient(options),
 		options:           options,
 		baseURL:           options.BaseURL,
 		caller: internal.NewCaller(
 			&internal.CallerParams{
-				Client:      options.HTTPClient,
-				MaxAttempts: options.MaxAttempts,
+				Client:         options.HTTPClient,
+				MaxAttempts:    options.MaxAttempts,
+				DisableRetries: options.DisableRetries,
 			},
 		),
 	}
+}
+
+// Permanently delete this Organization.
+//
+// Example:
+//
+//	client.Organization.Delete(
+//	    context.TODO(),
+//	)
+func (c *Client) Delete(
+	ctx context.Context,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.Delete(
+		ctx,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
 }

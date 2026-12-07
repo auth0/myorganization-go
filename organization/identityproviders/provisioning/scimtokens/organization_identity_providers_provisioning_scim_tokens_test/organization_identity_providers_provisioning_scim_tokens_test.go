@@ -21,7 +21,7 @@ func VerifyRequestCount(
 	testId string,
 	method string,
 	urlPath string,
-	queryParams map[string]string,
+	queryParams map[string]any,
 	expected int,
 ) {
 	wiremockURL := os.Getenv("WIREMOCK_URL")
@@ -46,9 +46,23 @@ func VerifyRequestCount(
 			}
 			reqBody.WriteString(`"`)
 			reqBody.WriteString(key)
-			reqBody.WriteString(`":{"equalTo":"`)
-			reqBody.WriteString(value)
-			reqBody.WriteString(`"}`)
+			switch v := value.(type) {
+			case string:
+				reqBody.WriteString(`":{"equalTo":"`)
+				reqBody.WriteString(v)
+				reqBody.WriteString(`"}`)
+			case []string:
+				reqBody.WriteString(`":{"hasExactly":[`)
+				for i, item := range v {
+					if i > 0 {
+						reqBody.WriteString(",")
+					}
+					reqBody.WriteString(`{"equalTo":"`)
+					reqBody.WriteString(item)
+					reqBody.WriteString(`"}`)
+				}
+				reqBody.WriteString(`]}`)
+			}
 			first = false
 		}
 		reqBody.WriteString("}")
@@ -113,6 +127,30 @@ func TestOrganizationIdentityProvidersProvisioningSCIMTokensCreateWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestOrganizationIdentityProvidersProvisioningSCIMTokensCreateWithWireMock", "POST", "/identity-providers/idp_id/provisioning/scim-tokens", nil, 1)
+}
+
+func TestOrganizationIdentityProvidersProvisioningSCIMTokensGetWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewWithOptions(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	_, invocationErr := client.Organization.IdentityProviders.Provisioning.SCIMTokens.Get(
+		context.TODO(),
+		"idp_id",
+		"idp_scim_token_id",
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestOrganizationIdentityProvidersProvisioningSCIMTokensGetWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestOrganizationIdentityProvidersProvisioningSCIMTokensGetWithWireMock", "GET", "/identity-providers/idp_id/provisioning/scim-tokens/idp_scim_token_id", nil, 1)
 }
 
 func TestOrganizationIdentityProvidersProvisioningSCIMTokensDeleteWithWireMock(

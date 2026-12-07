@@ -1,6 +1,6 @@
 # Reference
-## OrganizationDetails
-<details><summary><code>client.OrganizationDetails.Delete() -> error</code></summary>
+## Organization
+<details><summary><code>client.Organization.Delete() -> error</code></summary>
 <dl>
 <dd>
 
@@ -27,10 +27,9 @@ Permanently delete this Organization.
 <dd>
 
 ```go
-client.OrganizationDetails.Delete(
-        context.TODO(),
-    )
-}
+client.Organization.Delete(
+    context.TODO(),
+)
 ```
 </dd>
 </dl>
@@ -42,6 +41,7 @@ client.OrganizationDetails.Delete(
 </dl>
 </details>
 
+## OrganizationDetails
 <details><summary><code>client.OrganizationDetails.Get() -> myorganization.GetOrganizationDetailsResponseContent</code></summary>
 <dl>
 <dd>
@@ -70,9 +70,8 @@ Retrieve details for this Organization, including display name and branding opti
 
 ```go
 client.OrganizationDetails.Get(
-        context.TODO(),
-    )
-}
+    context.TODO(),
+)
 ```
 </dd>
 </dl>
@@ -112,27 +111,26 @@ Update details for this Organization, such as display name and branding options.
 
 ```go
 request := &myorganization.OrgDetails{
-        Name: myorganization.String(
-            "testorg",
+    Name: myorganization.String(
+        "testorg",
+    ),
+    DisplayName: myorganization.String(
+        "Test Organization",
+    ),
+    Branding: &myorganization.OrgBranding{
+        LogoURL: myorganization.String(
+            "https://example.com/logo.png",
         ),
-        DisplayName: myorganization.String(
-            "Test Organization",
-        ),
-        Branding: &myorganization.OrgBranding{
-            LogoURL: myorganization.String(
-                "https://example.com/logo.png",
-            ),
-            Colors: &myorganization.OrgBrandingColors{
-                Primary: "#000000",
-                PageBackground: "#FFFFFF",
-            },
+        Colors: &myorganization.OrgBrandingColors{
+            Primary: "#000000",
+            PageBackground: "#FFFFFF",
         },
-    }
-client.OrganizationDetails.Update(
-        context.TODO(),
-        request,
-    )
+    },
 }
+client.OrganizationDetails.Update(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -172,7 +170,7 @@ client.OrganizationDetails.Update(
 <dl>
 <dd>
 
-Retrieve the My Organization API configuration. Returns only the `connection_deletion_behavior` and `allowed_strategies`. Identifier attributes such as `user_attribute_profile_id` and `connection_profile_id` are not included. Cache this information, as it does not change frequently.
+Retrieve the My Organization API configuration. Returns the `allowed_strategies`, `connection_deletion_behavior`, `organization_deletion_behavior`, and (when enabled) `third_party_client_access` settings. Identifier attributes such as `user_attribute_profile_id` and `connection_profile_id` are not included. Cache this information, as it does not change frequently.
 </dd>
 </dl>
 </dd>
@@ -188,9 +186,8 @@ Retrieve the My Organization API configuration. Returns only the `connection_del
 
 ```go
 client.Organization.Configuration.Get(
-        context.TODO(),
-    )
-}
+    context.TODO(),
+)
 ```
 </dd>
 </dl>
@@ -231,18 +228,17 @@ Retrieve the user stores for the associated Organization.
 
 ```go
 request := &myorganization.ListOrganizationUserStoresRequestParameters{
-        MemberAccessLevel: []*myorganization.OrganizationAccessLevelEnum{
-            myorganization.OrganizationAccessLevelEnumNone.Ptr(),
-        },
-        IsEnabled: myorganization.Bool(
-            true,
-        ),
-    }
-client.Organization.UserStores.List(
-        context.TODO(),
-        request,
-    )
+    MemberAccessLevel: []*myorganization.OrganizationAccessLevelEnum{
+        myorganization.OrganizationAccessLevelEnumNone.Ptr(),
+    },
+    IsEnabled: myorganization.Bool(
+        true,
+    ),
 }
+client.Organization.UserStores.List(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -306,18 +302,17 @@ Retrieve a list of all pending and verified domains for this Organization.
 
 ```go
 request := &myorganization.ListOrganizationDomainsRequestParameters{
-        From: myorganization.String(
-            "from",
-        ),
-        Take: myorganization.Int(
-            1,
-        ),
-    }
-client.Organization.Domains.List(
-        context.TODO(),
-        request,
-    )
+    From: myorganization.String(
+        "from",
+    ),
+    Take: myorganization.Int(
+        1,
+    ),
 }
+client.Organization.Domains.List(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -380,13 +375,12 @@ Create a domain for an Auth0 Organization and optionally enable Organization Dis
 
 ```go
 request := &myorganization.CreateOrganizationDomainRequestContent{
-        Domain: "acme.com",
-    }
-client.Organization.Domains.Create(
-        context.TODO(),
-        request,
-    )
+    Domain: "acme.com",
 }
+client.Organization.Domains.Create(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -402,6 +396,14 @@ client.Organization.Domains.Create(
 <dd>
 
 **domain:** `myorganization.OrgDomainName` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**useForOrganizationDiscovery:** `*myorganization.OrgDomainUseForOrganizationDiscovery` 
     
 </dd>
 </dl>
@@ -441,10 +443,9 @@ Retrieve the details of an Auth0 Organization domain using its unique domain ID,
 
 ```go
 client.Organization.Domains.Get(
-        context.TODO(),
-        "domain_id",
-    )
-}
+    context.TODO(),
+    "domain_id",
+)
 ```
 </dd>
 </dl>
@@ -499,10 +500,9 @@ Delete an Auth0 Organization domain using its unique domain ID, including all as
 
 ```go
 client.Organization.Domains.Delete(
-        context.TODO(),
-        "domain_id",
-    )
-}
+    context.TODO(),
+    "domain_id",
+)
 ```
 </dd>
 </dl>
@@ -518,6 +518,75 @@ client.Organization.Domains.Delete(
 <dd>
 
 **domainID:** `myorganization.OrgDomainID` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organization.Domains.Update(DomainID, request) -> myorganization.UpdateOrganizationDomainResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an Auth0 Organization domain. Currently only `use_for_organization_discovery` can be updated. The value must be one of the `allowed_values` configured in the Organization Template.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &myorganization.UpdateOrganizationDomainRequestContent{
+    UseForOrganizationDiscovery: true,
+}
+client.Organization.Domains.Update(
+    context.TODO(),
+    "domain_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**domainID:** `myorganization.OrgDomainID` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**useForOrganizationDiscovery:** `bool` — Whether the domain is used for organization discovery. Must be one of the `allowed_values` configured in the Organization Template.
     
 </dd>
 </dl>
@@ -558,18 +627,17 @@ Retrieve the comprehensive list of identity providers and their respective confi
 
 ```go
 request := &myorganization.ListOrganizationIdentityProvidersRequestParameters{
-        MemberAccessLevel: []*myorganization.OrganizationAccessLevelEnum{
-            myorganization.OrganizationAccessLevelEnumNone.Ptr(),
-        },
-        IsEnabled: myorganization.Bool(
-            true,
-        ),
-    }
-client.Organization.IdentityProviders.List(
-        context.TODO(),
-        request,
-    )
+    MemberAccessLevel: []*myorganization.OrganizationAccessLevelEnum{
+        myorganization.OrganizationAccessLevelEnumNone.Ptr(),
+    },
+    IsEnabled: myorganization.Bool(
+        true,
+    ),
 }
+client.Organization.IdentityProviders.List(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -632,33 +700,38 @@ Create a new enterprise Identity Provider utilizing the specified configuration 
 
 ```go
 request := &myorganization.IdpKnownRequest{
-        IdpAdfsRequest: &myorganization.IdpAdfsRequest{
-            Name: "oidcIdp",
-            Domains: []string{
-                "mydomain.com",
-            },
-            DisplayName: myorganization.String(
-                "OIDC IdP",
+    IdpOidcRequest: &myorganization.IdpOidcRequest{
+        Strategy: myorganization.IdpOidcRequestStrategyOidc,
+        Options: &myorganization.IdpOidcOptionsRequest{
+            Type: myorganization.IdpOidcOptionsTypeEnumFrontChannel,
+            ClientID: "a8f3b2e7-5d1c-4f9a-8b0d-2e1c3a5b6f7d",
+            ClientSecret: myorganization.String(
+                "KzQp2sVxR8nTgMjFhYcEWuLoIbDvUoC6A9B1zX7yWqFjHkGrP5sQdLmNp",
             ),
-            ShowAsButton: myorganization.Bool(
-                true,
-            ),
-            AssignMembershipOnLogin: myorganization.Bool(
-                false,
-            ),
-            IsEnabled: myorganization.Bool(
-                true,
-            ),
-            Options: &myorganization.IdpAdfsOptionsRequest{
-                IdpAdfsOptionsRequestAdfsServer: &myorganization.IdpAdfsOptionsRequestAdfsServer{},
-            },
+            DiscoveryURL: "https://{yourDomain}/.well-known/openid-configuration",
         },
-    }
-client.Organization.IdentityProviders.Create(
-        context.TODO(),
-        request,
-    )
+        Name: "oidcIdp",
+        Domains: []string{
+            "mydomain.com",
+        },
+        DisplayName: myorganization.String(
+            "OIDC IdP",
+        ),
+        ShowAsButton: myorganization.Bool(
+            true,
+        ),
+        AssignMembershipOnLogin: myorganization.Bool(
+            false,
+        ),
+        IsEnabled: myorganization.Bool(
+            true,
+        ),
+    },
 }
+client.Organization.IdentityProviders.Create(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -713,10 +786,9 @@ Retrieve details of an Identity Provider specified by ID for this Organization.
 
 ```go
 client.Organization.IdentityProviders.Get(
-        context.TODO(),
-        "idp_id",
-    )
-}
+    context.TODO(),
+    "idp_id",
+)
 ```
 </dd>
 </dl>
@@ -771,10 +843,9 @@ Delete an Identity Provider specified by ID from this Organization. This will re
 
 ```go
 client.Organization.IdentityProviders.Delete(
-        context.TODO(),
-        "idp_id",
-    )
-}
+    context.TODO(),
+    "idp_id",
+)
 ```
 </dd>
 </dl>
@@ -829,30 +900,34 @@ Update the details of an Identity Provider specified by ID for this Organization
 
 ```go
 request := &myorganization.IdpUpdateKnownRequest{
-        IdpAdfsUpdateRequest: &myorganization.IdpAdfsUpdateRequest{
-            DisplayName: myorganization.String(
-                "OIDC IdP",
+    IdpOidcUpdateRequest: &myorganization.IdpOidcUpdateRequest{
+        DisplayName: myorganization.String(
+            "OIDC IdP",
+        ),
+        ShowAsButton: myorganization.Bool(
+            true,
+        ),
+        AssignMembershipOnLogin: myorganization.Bool(
+            false,
+        ),
+        IsEnabled: myorganization.Bool(
+            true,
+        ),
+        Options: &myorganization.IdpOidcOptionsRequest{
+            Type: myorganization.IdpOidcOptionsTypeEnumFrontChannel,
+            ClientID: "a8f3b2e7-5d1c-4f9a-8b0d-2e1c3a5b6f7d",
+            ClientSecret: myorganization.String(
+                "KzQp2sVxR8nTgMjFhYcEWuLoIbDvUoC6A9B1zX7yWqFjHkGrP5sQdLmNp",
             ),
-            ShowAsButton: myorganization.Bool(
-                true,
-            ),
-            AssignMembershipOnLogin: myorganization.Bool(
-                false,
-            ),
-            IsEnabled: myorganization.Bool(
-                true,
-            ),
-            Options: &myorganization.IdpAdfsOptionsRequest{
-                IdpAdfsOptionsRequestAdfsServer: &myorganization.IdpAdfsOptionsRequestAdfsServer{},
-            },
+            DiscoveryURL: "https://{yourDomain}/.well-known/openid-configuration",
         },
-    }
-client.Organization.IdentityProviders.Update(
-        context.TODO(),
-        "idp_id",
-        request,
-    )
+    },
 }
+client.Organization.IdentityProviders.Update(
+    context.TODO(),
+    "idp_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -915,14 +990,13 @@ Refresh the attribute mapping for an Identity Provider specified by ID for this 
 
 ```go
 request := map[string]any{
-        "key": "value",
-    }
-client.Organization.IdentityProviders.UpdateAttributes(
-        context.TODO(),
-        "idp_id",
-        request,
-    )
+    "key": "value",
 }
+client.Organization.IdentityProviders.UpdateAttributes(
+    context.TODO(),
+    "idp_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -985,10 +1059,9 @@ Remove an Identity Provider specified by ID from this Organization. This only re
 
 ```go
 client.Organization.IdentityProviders.Detach(
-        context.TODO(),
-        "idp_id",
-    )
-}
+    context.TODO(),
+    "idp_id",
+)
 ```
 </dd>
 </dl>
@@ -1044,27 +1117,26 @@ Retrieve a list of all members for this Organization. The `roles` field is only 
 
 ```go
 request := &myorganization.ListOrganizationMembersRequestParameters{
-        Fields: myorganization.String(
-            "fields",
-        ),
-        IncludeFields: myorganization.Bool(
-            true,
-        ),
-        From: myorganization.String(
-            "from",
-        ),
-        Take: myorganization.Int(
-            1,
-        ),
-        IncludeTotals: myorganization.Bool(
-            true,
-        ),
-    }
-client.Organization.Members.List(
-        context.TODO(),
-        request,
-    )
+    Fields: myorganization.String(
+        "fields",
+    ),
+    IncludeFields: myorganization.Bool(
+        true,
+    ),
+    From: myorganization.String(
+        "from",
+    ),
+    Take: myorganization.Int(
+        1,
+    ),
+    IncludeTotals: myorganization.Bool(
+        true,
+    ),
 }
+client.Organization.Members.List(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -1151,19 +1223,18 @@ Retrieve details of a member specified by user ID for this Organization.
 
 ```go
 request := &myorganization.GetOrganizationMemberRequestParameters{
-        Fields: myorganization.String(
-            "fields",
-        ),
-        IncludeFields: myorganization.Bool(
-            true,
-        ),
-    }
-client.Organization.Members.Get(
-        context.TODO(),
-        "user_id",
-        request,
-    )
+    Fields: myorganization.String(
+        "fields",
+    ),
+    IncludeFields: myorganization.Bool(
+        true,
+    ),
 }
+client.Organization.Members.Get(
+    context.TODO(),
+    "user_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -1235,15 +1306,14 @@ Remove one member from this Organization. The underlying user account is not del
 
 ```go
 request := &myorganization.DeleteOrganizationMembershipsRequestParameters{
-        Members: []myorganization.OrgMemberID{
-            "auth0|1234567890",
-        },
-    }
-client.Organization.Memberships.DeleteMemberships(
-        context.TODO(),
-        request,
-    )
+    Members: []myorganization.OrgMemberID{
+        "auth0|1234567890",
+    },
 }
+client.Organization.Memberships.DeleteMemberships(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -1299,30 +1369,29 @@ Retrieve a list of all member invitations for this Organization.
 
 ```go
 request := &myorganization.ListMemberInvitationsRequestParameters{
-        Fields: myorganization.String(
-            "fields",
-        ),
-        IncludeFields: myorganization.Bool(
-            true,
-        ),
-        From: myorganization.String(
-            "from",
-        ),
-        Take: myorganization.Int(
-            1,
-        ),
-        Sort: myorganization.String(
-            "sort",
-        ),
-        IncludeTotals: myorganization.Bool(
-            true,
-        ),
-    }
-client.Organization.Invitations.List(
-        context.TODO(),
-        request,
-    )
+    Fields: myorganization.String(
+        "fields",
+    ),
+    IncludeFields: myorganization.Bool(
+        true,
+    ),
+    From: myorganization.String(
+        "from",
+    ),
+    Take: myorganization.Int(
+        1,
+    ),
+    Sort: myorganization.String(
+        "sort",
+    ),
+    IncludeTotals: myorganization.Bool(
+        true,
+    ),
 }
+client.Organization.Invitations.List(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -1417,31 +1486,30 @@ Create one or more member invitations for this Organization. If an active invita
 
 ```go
 request := &myorganization.CreateMemberInvitationRequestContent{
-        Invitees: []*myorganization.CreateMemberInvitationInvitee{
-            &myorganization.CreateMemberInvitationInvitee{
-                Email: "user@example.com",
-                Roles: []myorganization.RoleID{
-                    "rol_0000000000000001",
-                },
+    Invitees: []*myorganization.CreateMemberInvitationInvitee{
+        &myorganization.CreateMemberInvitationInvitee{
+            Email: "user@example.com",
+            Roles: []myorganization.RoleID{
+                "rol_0000000000000001",
             },
         },
-        Inviter: &myorganization.MemberInvitationInviter{
-            Name: myorganization.String(
-                "Allison the Admin",
-            ),
-        },
-        IdentityProviderID: myorganization.String(
-            "con_2CZPv6IY0gWzDaQJ",
+    },
+    Inviter: &myorganization.MemberInvitationInviter{
+        Name: myorganization.String(
+            "Allison the Admin",
         ),
-        TTLSec: myorganization.Int(
-            3600,
-        ),
-    }
-client.Organization.Invitations.Create(
-        context.TODO(),
-        request,
-    )
+    },
+    IdentityProviderID: myorganization.String(
+        "con_2CZPv6IY0gWzDaQJ",
+    ),
+    TTLSec: myorganization.Int(
+        3600,
+    ),
 }
+client.Organization.Invitations.Create(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -1536,17 +1604,16 @@ Revoke a set of member invitations specified by IDs for this Organization.
 
 ```go
 request := &myorganization.DeleteMemberInvitationsRequestContent{
-        Invitations: []myorganization.InvitationID{
-            "uinv_0000000000000001",
-            "uinv_0000000000000002",
-            "uinv_0000000000000003",
-        },
-    }
-client.Organization.Invitations.Delete(
-        context.TODO(),
-        request,
-    )
+    Invitations: []myorganization.InvitationID{
+        "uinv_0000000000000001",
+        "uinv_0000000000000002",
+        "uinv_0000000000000003",
+    },
 }
+client.Organization.Invitations.Delete(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -1601,19 +1668,18 @@ Retrieve details of a member invitation specified by ID for this Organization.
 
 ```go
 request := &myorganization.GetMemberInvitationRequestParameters{
-        Fields: myorganization.String(
-            "fields",
-        ),
-        IncludeFields: myorganization.Bool(
-            true,
-        ),
-    }
-client.Organization.Invitations.Get(
-        context.TODO(),
-        "invitation_id",
-        request,
-    )
+    Fields: myorganization.String(
+        "fields",
+    ),
+    IncludeFields: myorganization.Bool(
+        true,
+    ),
 }
+client.Organization.Invitations.Get(
+    context.TODO(),
+    "invitation_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -1685,21 +1751,20 @@ Retrieve the list of roles available for binding to members and invitations for 
 
 ```go
 request := &myorganization.ListRolesRequestParameters{
-        From: myorganization.String(
-            "from",
-        ),
-        Take: myorganization.Int(
-            1,
-        ),
-        Name: myorganization.String(
-            "name",
-        ),
-    }
-client.Organization.Roles.List(
-        context.TODO(),
-        request,
-    )
+    From: myorganization.String(
+        "from",
+    ),
+    Take: myorganization.Int(
+        1,
+    ),
+    Name: myorganization.String(
+        "name",
+    ),
 }
+client.Organization.Roles.List(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -1755,7 +1820,7 @@ client.Organization.Roles.List(
 <dl>
 <dd>
 
-Retrieve the [Connection Profile](https://auth0.com/docs/authenticate/enterprise-connections/connection-profile) for this application. You should cache this information as it does not change frequently.
+Retrieve the [Connection Profile](https://auth0.com/docs/authenticate/enterprise-connections/connection-profile) for this application. When a User Attribute Profile is configured, each strategy also includes `user_attributes`: the fields an administrator must configure in their identity provider for that strategy, available before an identity provider exists. You should cache this information as it does not change frequently.
 </dd>
 </dl>
 </dd>
@@ -1771,10 +1836,149 @@ Retrieve the [Connection Profile](https://auth0.com/docs/authenticate/enterprise
 
 ```go
 client.Organization.Configuration.IdentityProviders.Get(
-        context.TODO(),
-    )
-}
+    context.TODO(),
+)
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organization Configuration IdentityProviderInstructions
+<details><summary><code>client.Organization.Configuration.IdentityProviderInstructions.Get(Strategy) -> *myorganization.GetIdentityProviderInstructionsResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the step-by-step instructions a client should render to guide an administrator through creating an identity provider of the given strategy. The response describes an ordered list of pages, each containing an ordered list of content items. Content items are either Markdown prose or a reference to an interactive component the client is responsible for rendering. Instructions do not depend on any existing identity provider, so you should cache this information; it does not change frequently.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &myorganization.GetIdentityProviderInstructionsRequestParameters{
+    Locale: myorganization.IdpInstructionsLocaleEnumEn.Ptr(),
+}
+client.Organization.Configuration.IdentityProviderInstructions.Get(
+    context.TODO(),
+    myorganization.IdpStrategyEnumAdfs.Ptr(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**strategy:** `*myorganization.IdpStrategyEnum` — The identity provider strategy.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**locale:** `*myorganization.IdpInstructionsLocaleEnum` — The language the instructions should be returned in. Defaults to `en`. If instructions have not yet been translated into the requested locale, `en` is returned.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organization Configuration IdentityProviderProvisioningInstructions
+<details><summary><code>client.Organization.Configuration.IdentityProviderProvisioningInstructions.Get(Strategy) -> *myorganization.GetIdentityProviderProvisioningInstructionsResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the step-by-step instructions a client should render to guide an administrator through setting up user provisioning for an identity provider of the given strategy. The response describes an ordered list of pages, each containing an ordered list of content items. Content items are either Markdown prose or a reference to an interactive component the client is responsible for rendering; components such as the SCIM endpoint URL and the bearer token are named rather than inlined, because the instructions themselves carry no organization-specific data. Instructions do not depend on any existing identity provider, so you should cache this information; it does not change frequently.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &myorganization.GetIdentityProviderProvisioningInstructionsRequestParameters{
+    Locale: myorganization.IdpInstructionsLocaleEnumEn.Ptr(),
+}
+client.Organization.Configuration.IdentityProviderProvisioningInstructions.Get(
+    context.TODO(),
+    myorganization.IdpStrategyEnumAdfs.Ptr(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**strategy:** `*myorganization.IdpStrategyEnum` — The identity provider strategy.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**locale:** `*myorganization.IdpInstructionsLocaleEnum` — The language the instructions should be returned in. Defaults to `en`. If instructions have not yet been translated into the requested locale, `en` is returned.
+    
 </dd>
 </dl>
 </dd>
@@ -1814,10 +2018,9 @@ Initiate the verification process for a domain specified by ID for this Organiza
 
 ```go
 client.Organization.Domains.Verify.Create(
-        context.TODO(),
-        "domain_id",
-    )
-}
+    context.TODO(),
+    "domain_id",
+)
 ```
 </dd>
 </dl>
@@ -1873,10 +2076,9 @@ Retrieve the list of Identity Providers associated with a domain specified by ID
 
 ```go
 client.Organization.Domains.IdentityProviders.List(
-        context.TODO(),
-        "domain_id",
-    )
-}
+    context.TODO(),
+    "domain_id",
+)
 ```
 </dd>
 </dl>
@@ -1932,14 +2134,13 @@ Associate a domain with an Identity Provider specified by ID for this Organizati
 
 ```go
 request := &myorganization.CreateIdpDomainRequestContent{
-        Domain: "my-domain.com",
-    }
-client.Organization.IdentityProviders.Domains.Create(
-        context.TODO(),
-        "idp_id",
-        request,
-    )
+    Domain: "my-domain.com",
 }
+client.Organization.IdentityProviders.Domains.Create(
+    context.TODO(),
+    "idp_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -2002,11 +2203,10 @@ Remove a domain specified by name from an Identity Provider specified by ID for 
 
 ```go
 client.Organization.IdentityProviders.Domains.Delete(
-        context.TODO(),
-        "idp_id",
-        "domain",
-    )
-}
+    context.TODO(),
+    "idp_id",
+    "domain",
+)
 ```
 </dd>
 </dl>
@@ -2070,10 +2270,9 @@ Retrieve the Provisioning Configuration for an Identity Provider specified by ID
 
 ```go
 client.Organization.IdentityProviders.Provisioning.Get(
-        context.TODO(),
-        "idp_id",
-    )
-}
+    context.TODO(),
+    "idp_id",
+)
 ```
 </dd>
 </dl>
@@ -2128,10 +2327,9 @@ Create a new Provisioning Configuration for an Identity Provider specified by ID
 
 ```go
 client.Organization.IdentityProviders.Provisioning.Create(
-        context.TODO(),
-        "idp_id",
-    )
-}
+    context.TODO(),
+    "idp_id",
+)
 ```
 </dd>
 </dl>
@@ -2186,10 +2384,9 @@ Delete the Provisioning Configuration for an Identity Provider specified by ID f
 
 ```go
 client.Organization.IdentityProviders.Provisioning.Delete(
-        context.TODO(),
-        "idp_id",
-    )
-}
+    context.TODO(),
+    "idp_id",
+)
 ```
 </dd>
 </dl>
@@ -2244,14 +2441,13 @@ Refresh the attribute mapping for the Provisioning Configuration of an Identity 
 
 ```go
 request := map[string]any{
-        "key": "value",
-    }
-client.Organization.IdentityProviders.Provisioning.UpdateAttributes(
-        context.TODO(),
-        "idp_id",
-        request,
-    )
+    "key": "value",
 }
+client.Organization.IdentityProviders.Provisioning.UpdateAttributes(
+    context.TODO(),
+    "idp_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -2275,6 +2471,466 @@ client.Organization.IdentityProviders.Provisioning.UpdateAttributes(
 <dd>
 
 **request:** `map[string]any` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organization IdentityProviders DirectoryProvisioning
+<details><summary><code>client.Organization.IdentityProviders.DirectoryProvisioning.Get(IdpID) -> *myorganization.DirectoryProvisioningConfig</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the Directory Provisioning Configuration for an Identity Provider specified by ID for this Organization.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organization.IdentityProviders.DirectoryProvisioning.Get(
+    context.TODO(),
+    "idp_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpID:** `myorganization.IdpID` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organization.IdentityProviders.DirectoryProvisioning.Create(IdpID, request) -> *myorganization.CreateDirectoryProvisioningResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start the Google Workspace directory provisioning consent flow for an Identity Provider specified by ID for this Organization. Returns a `provisioning_ticket_url` — an Auth0-hosted ticket URL that the Organization administrator opens in a new tab, which redirects to the Google admin-consent screen to grant access. The directory synchronization configuration is not created at this point — it is created only once consent completes, which is detected by polling `POST /identity-providers/{idp_id}/directory-provisioning/verify`. Calling this endpoint again while a flow is in progress returns the existing ticket URL rather than starting a new one.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := map[string]any{
+    "key": "value",
+}
+client.Organization.IdentityProviders.DirectoryProvisioning.Create(
+    context.TODO(),
+    "idp_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpID:** `myorganization.IdpID` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `map[string]any` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organization.IdentityProviders.DirectoryProvisioning.Delete(IdpID) -> error</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete the Directory Provisioning Configuration for an Identity Provider specified by ID for this Organization. Succeeds with 204 even if no Directory Provisioning Configuration exists.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organization.IdentityProviders.DirectoryProvisioning.Delete(
+    context.TODO(),
+    "idp_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpID:** `myorganization.IdpID` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organization.IdentityProviders.DirectoryProvisioning.Update(IdpID, request) -> *myorganization.DirectoryProvisioningConfig</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update the Directory Provisioning Configuration for an Identity Provider specified by ID for this Organization.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &myorganization.UpdateDirectoryProvisioningRequestContent{
+    SynchronizeAutomatically: myorganization.Bool(
+        true,
+    ),
+}
+client.Organization.IdentityProviders.DirectoryProvisioning.Update(
+    context.TODO(),
+    "idp_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpID:** `myorganization.IdpID` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**synchronizeAutomatically:** `*bool` — Enable or disable periodic automatic synchronization.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organization.IdentityProviders.DirectoryProvisioning.Verify(IdpID, request) -> *myorganization.VerifyDirectoryProvisioningResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Poll the status of the Google Workspace directory provisioning consent flow for an Identity Provider specified by ID for this Organization, at a minimum interval of 5000 ms. Returns `waiting` until the administrator completes consent, then `complete` once the directory synchronization configuration exists (with automatic synchronization initially disabled).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := map[string]any{
+    "key": "value",
+}
+client.Organization.IdentityProviders.DirectoryProvisioning.Verify(
+    context.TODO(),
+    "idp_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpID:** `myorganization.IdpID` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `map[string]any` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organization IdentityProviders Tests
+<details><summary><code>client.Organization.IdentityProviders.Tests.Create(IdpID, request) -> *myorganization.CreateIdpTestResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start a test of an Identity Provider specified by ID for this Organization. The test is created with status `in_progress`. Open the returned `test_url` to sign in with the Identity Provider; once sign-in completes, the status changes to `success` or `error`. If sign-in is not completed, the test remains `in_progress` until it expires. Retrieve the result by polling `GET /identity-providers/{idp_id}/tests/{test_id}`. Tests expire at `expires_at` and are then no longer available. Each call starts a new test; to retry a test (for example, if the URL expired or the tab was blocked), call this endpoint again. Only one test is kept per Identity Provider in the Organization: starting a test replaces the previous one, whose `id` and `test_url` stop working.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := map[string]any{
+    "key": "value",
+}
+client.Organization.IdentityProviders.Tests.Create(
+    context.TODO(),
+    "idp_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpID:** `myorganization.IdpID` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `map[string]any` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organization.IdentityProviders.Tests.Get(IdpID, TestID) -> *myorganization.GetIdpTestResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve an Identity Provider test specified by ID, as returned by `POST /identity-providers/{idp_id}/tests`. Clients should poll at an interval of approximately 5000 ms until a terminal status (`success` or `error`) is returned. Tests expire at `expires_at`; once a test expires, or is replaced because a newer test was started for the same Identity Provider, this endpoint returns `404`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organization.IdentityProviders.Tests.Get(
+    context.TODO(),
+    "idp_id",
+    "test_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpID:** `myorganization.IdpID` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**testID:** `myorganization.IdpTestID` 
     
 </dd>
 </dl>
@@ -2315,10 +2971,9 @@ Retrieve a list of [SCIM tokens](https://auth0.com/docs/authenticate/protocols/s
 
 ```go
 client.Organization.IdentityProviders.Provisioning.SCIMTokens.List(
-        context.TODO(),
-        "idp_id",
-    )
-}
+    context.TODO(),
+    "idp_id",
+)
 ```
 </dd>
 </dl>
@@ -2373,16 +3028,15 @@ Create a new SCIM token for the Provisioning Configuration of an Identity Provid
 
 ```go
 request := &myorganization.CreateIdpProvisioningSCIMTokenRequestContent{
-        TokenLifetime: myorganization.Int(
-            86400,
-        ),
-    }
-client.Organization.IdentityProviders.Provisioning.SCIMTokens.Create(
-        context.TODO(),
-        "idp_id",
-        request,
-    )
+    TokenLifetime: myorganization.Int(
+        86400,
+    ),
 }
+client.Organization.IdentityProviders.Provisioning.SCIMTokens.Create(
+    context.TODO(),
+    "idp_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -2405,7 +3059,81 @@ client.Organization.IdentityProviders.Provisioning.SCIMTokens.Create(
 <dl>
 <dd>
 
-**tokenLifetime:** `*int` — Lifetime of the token in seconds. Do not set for non-expiring tokens.
+**tokenLifetime:** `*int` — Lifetime of the token in seconds. If omitted, the connection profile's default expiry applies, or its maximum allowed expiry if no default is set; if neither is set, the token does not expire. Set to null for a non-expiring token; this is rejected if the connection profile sets a maximum allowed expiry.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**scopes:** `[]myorganization.IdentityProvidersConfigProvisioningConfigurationSCIMTokensScopesEnum` — The scopes of the token. Must be a subset of the scopes allowed by the connection profile. Defaults to all the scopes allowed by the connection profile.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organization.IdentityProviders.Provisioning.SCIMTokens.Get(IdpID, IdpSCIMTokenID) -> myorganization.GetIdpProvisioningSCIMTokenResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the metadata of a SCIM token specified by token ID for the Provisioning Configuration of an Identity Provider specified by ID for this Organization. The token value is never returned.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organization.IdentityProviders.Provisioning.SCIMTokens.Get(
+    context.TODO(),
+    "idp_id",
+    "idp_scim_token_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpID:** `myorganization.IdpID` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idpSCIMTokenID:** `myorganization.IdpProvisioningSCIMTokenID` 
     
 </dd>
 </dl>
@@ -2445,11 +3173,10 @@ Revoke a SCIM token specified by token ID for the Provisioning Configuration of 
 
 ```go
 client.Organization.IdentityProviders.Provisioning.SCIMTokens.Delete(
-        context.TODO(),
-        "idp_id",
-        "idp_scim_token_id",
-    )
-}
+    context.TODO(),
+    "idp_id",
+    "idp_scim_token_id",
+)
 ```
 </dd>
 </dl>
@@ -2513,10 +3240,9 @@ Retrieve the roles assigned to a member invitation specified by ID for this Orga
 
 ```go
 client.Organization.Invitations.Roles.List(
-        context.TODO(),
-        "invitation_id",
-    )
-}
+    context.TODO(),
+    "invitation_id",
+)
 ```
 </dd>
 </dl>
@@ -2572,19 +3298,18 @@ Retrieve a list of roles assigned to a member specified by ID for this Organizat
 
 ```go
 request := &myorganization.ListOrgMemberRolesRequestParameters{
-        From: myorganization.String(
-            "from",
-        ),
-        Take: myorganization.Int(
-            1,
-        ),
-    }
-client.Organization.Members.Roles.List(
-        context.TODO(),
-        "user_id",
-        request,
-    )
+    From: myorganization.String(
+        "from",
+    ),
+    Take: myorganization.Int(
+        1,
+    ),
 }
+client.Organization.Members.Roles.List(
+    context.TODO(),
+    "user_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -2655,16 +3380,15 @@ Assign roles to a member specified by ID for this Organization.
 
 ```go
 request := &myorganization.OrganizationMemberRolesChangeRequestContent{
-        RoleIDs: []myorganization.RoleID{
-            "rol_SO2j0sFo9NFa3F9w",
-        },
-    }
-client.Organization.Members.Roles.Assign(
-        context.TODO(),
-        "user_id",
-        request,
-    )
+    RoleIDs: []myorganization.RoleID{
+        "rol_SO2j0sFo9NFa3F9w",
+    },
 }
+client.Organization.Members.Roles.Assign(
+    context.TODO(),
+    "user_id",
+    request,
+)
 ```
 </dd>
 </dl>
@@ -2727,16 +3451,15 @@ Remove roles from a member specified by ID for this Organization.
 
 ```go
 request := &myorganization.OrganizationMemberRolesChangeRequestContent{
-        RoleIDs: []myorganization.RoleID{
-            "rol_SO2j0sFo9NFa3F9w",
-        },
-    }
-client.Organization.Members.Roles.Unassign(
-        context.TODO(),
-        "user_id",
-        request,
-    )
+    RoleIDs: []myorganization.RoleID{
+        "rol_SO2j0sFo9NFa3F9w",
+    },
 }
+client.Organization.Members.Roles.Unassign(
+    context.TODO(),
+    "user_id",
+    request,
+)
 ```
 </dd>
 </dl>

@@ -9,6 +9,111 @@ import (
 )
 
 var (
+	createIdpDomainRequestContentFieldDomain = big.NewInt(1 << 0)
+)
+
+type CreateIdpDomainRequestContent struct {
+	Domain OrgDomainName `json:"domain" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateIdpDomainRequestContent) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetDomain sets the Domain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIdpDomainRequestContent) SetDomain(domain OrgDomainName) {
+	c.Domain = domain
+	c.require(createIdpDomainRequestContentFieldDomain)
+}
+
+func (c *CreateIdpDomainRequestContent) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateIdpDomainRequestContent
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateIdpDomainRequestContent(body)
+	return nil
+}
+
+func (c *CreateIdpDomainRequestContent) MarshalJSON() ([]byte, error) {
+	type embed CreateIdpDomainRequestContent
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	createOrganizationDomainRequestContentFieldDomain                      = big.NewInt(1 << 0)
+	createOrganizationDomainRequestContentFieldUseForOrganizationDiscovery = big.NewInt(1 << 1)
+)
+
+type CreateOrganizationDomainRequestContent struct {
+	Domain                      OrgDomainName                         `json:"domain" url:"-"`
+	UseForOrganizationDiscovery *OrgDomainUseForOrganizationDiscovery `json:"use_for_organization_discovery,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateOrganizationDomainRequestContent) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetDomain sets the Domain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrganizationDomainRequestContent) SetDomain(domain OrgDomainName) {
+	c.Domain = domain
+	c.require(createOrganizationDomainRequestContentFieldDomain)
+}
+
+// SetUseForOrganizationDiscovery sets the UseForOrganizationDiscovery field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOrganizationDomainRequestContent) SetUseForOrganizationDiscovery(useForOrganizationDiscovery *OrgDomainUseForOrganizationDiscovery) {
+	c.UseForOrganizationDiscovery = useForOrganizationDiscovery
+	c.require(createOrganizationDomainRequestContentFieldUseForOrganizationDiscovery)
+}
+
+func (c *CreateOrganizationDomainRequestContent) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateOrganizationDomainRequestContent
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateOrganizationDomainRequestContent(body)
+	return nil
+}
+
+func (c *CreateOrganizationDomainRequestContent) MarshalJSON() ([]byte, error) {
+	type embed CreateOrganizationDomainRequestContent
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	createMemberInvitationRequestContentFieldAuth0CustomDomain  = big.NewInt(1 << 0)
 	createMemberInvitationRequestContentFieldInvitees           = big.NewInt(1 << 1)
 	createMemberInvitationRequestContentFieldInviter            = big.NewInt(1 << 2)
@@ -33,10 +138,12 @@ type CreateMemberInvitationRequestContent struct {
 }
 
 func (c *CreateMemberInvitationRequestContent) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetAuth0CustomDomain sets the Auth0CustomDomain field and marks it as non-optional;
@@ -103,114 +210,27 @@ func (c *CreateMemberInvitationRequestContent) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	createOrganizationDomainRequestContentFieldDomain = big.NewInt(1 << 0)
-)
-
-type CreateOrganizationDomainRequestContent struct {
-	Domain OrgDomainName `json:"domain" url:"-"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-}
-
-func (c *CreateOrganizationDomainRequestContent) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetDomain sets the Domain field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateOrganizationDomainRequestContent) SetDomain(domain OrgDomainName) {
-	c.Domain = domain
-	c.require(createOrganizationDomainRequestContentFieldDomain)
-}
-
-func (c *CreateOrganizationDomainRequestContent) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreateOrganizationDomainRequestContent
-	var body unmarshaler
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	*c = CreateOrganizationDomainRequestContent(body)
-	return nil
-}
-
-func (c *CreateOrganizationDomainRequestContent) MarshalJSON() ([]byte, error) {
-	type embed CreateOrganizationDomainRequestContent
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-var (
-	createIdpDomainRequestContentFieldDomain = big.NewInt(1 << 0)
-)
-
-type CreateIdpDomainRequestContent struct {
-	Domain OrgDomainName `json:"domain" url:"-"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-}
-
-func (c *CreateIdpDomainRequestContent) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetDomain sets the Domain field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateIdpDomainRequestContent) SetDomain(domain OrgDomainName) {
-	c.Domain = domain
-	c.require(createIdpDomainRequestContentFieldDomain)
-}
-
-func (c *CreateIdpDomainRequestContent) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreateIdpDomainRequestContent
-	var body unmarshaler
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	*c = CreateIdpDomainRequestContent(body)
-	return nil
-}
-
-func (c *CreateIdpDomainRequestContent) MarshalJSON() ([]byte, error) {
-	type embed CreateIdpDomainRequestContent
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-var (
 	createIdpProvisioningSCIMTokenRequestContentFieldTokenLifetime = big.NewInt(1 << 0)
+	createIdpProvisioningSCIMTokenRequestContentFieldScopes        = big.NewInt(1 << 1)
 )
 
 type CreateIdpProvisioningSCIMTokenRequestContent struct {
-	// Lifetime of the token in seconds. Do not set for non-expiring tokens.
+	// Lifetime of the token in seconds. If omitted, the connection profile's default expiry applies, or its maximum allowed expiry if no default is set; if neither is set, the token does not expire. Set to null for a non-expiring token; this is rejected if the connection profile sets a maximum allowed expiry.
 	TokenLifetime *int `json:"token_lifetime,omitempty" url:"-"`
+	// The scopes of the token. Must be a subset of the scopes allowed by the connection profile. Defaults to all the scopes allowed by the connection profile.
+	Scopes []IdentityProvidersConfigProvisioningConfigurationSCIMTokensScopesEnum `json:"scopes,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
 func (c *CreateIdpProvisioningSCIMTokenRequestContent) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetTokenLifetime sets the TokenLifetime field and marks it as non-optional;
@@ -218,6 +238,13 @@ func (c *CreateIdpProvisioningSCIMTokenRequestContent) require(field *big.Int) {
 func (c *CreateIdpProvisioningSCIMTokenRequestContent) SetTokenLifetime(tokenLifetime *int) {
 	c.TokenLifetime = tokenLifetime
 	c.require(createIdpProvisioningSCIMTokenRequestContentFieldTokenLifetime)
+}
+
+// SetScopes sets the Scopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIdpProvisioningSCIMTokenRequestContent) SetScopes(scopes []IdentityProvidersConfigProvisioningConfigurationSCIMTokensScopesEnum) {
+	c.Scopes = scopes
+	c.require(createIdpProvisioningSCIMTokenRequestContentFieldScopes)
 }
 
 func (c *CreateIdpProvisioningSCIMTokenRequestContent) UnmarshalJSON(data []byte) error {
@@ -253,10 +280,12 @@ type DeleteMemberInvitationsRequestContent struct {
 }
 
 func (d *DeleteMemberInvitationsRequestContent) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetInvitations sets the Invitations field and marks it as non-optional;
@@ -299,10 +328,12 @@ type DeleteOrganizationMembershipsRequestParameters struct {
 }
 
 func (d *DeleteOrganizationMembershipsRequestParameters) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetMembers sets the Members field and marks it as non-optional;
@@ -349,10 +380,12 @@ type GetMemberInvitationRequestParameters struct {
 }
 
 func (g *GetMemberInvitationRequestParameters) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetFields sets the Fields field and marks it as non-optional;
@@ -367,6 +400,34 @@ func (g *GetMemberInvitationRequestParameters) SetFields(fields *string) {
 func (g *GetMemberInvitationRequestParameters) SetIncludeFields(includeFields *bool) {
 	g.IncludeFields = includeFields
 	g.require(getMemberInvitationRequestParametersFieldIncludeFields)
+}
+
+var (
+	getIdentityProviderInstructionsRequestParametersFieldLocale = big.NewInt(1 << 0)
+)
+
+type GetIdentityProviderInstructionsRequestParameters struct {
+	// The language the instructions should be returned in. Defaults to `en`. If instructions have not yet been translated into the requested locale, `en` is returned.
+	Locale *IdpInstructionsLocaleEnum `json:"-" url:"locale,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetIdentityProviderInstructionsRequestParameters) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetLocale sets the Locale field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIdentityProviderInstructionsRequestParameters) SetLocale(locale *IdpInstructionsLocaleEnum) {
+	g.Locale = locale
+	g.require(getIdentityProviderInstructionsRequestParametersFieldLocale)
 }
 
 var (
@@ -385,10 +446,12 @@ type GetOrganizationMemberRequestParameters struct {
 }
 
 func (g *GetOrganizationMemberRequestParameters) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetFields sets the Fields field and marks it as non-optional;
@@ -403,6 +466,72 @@ func (g *GetOrganizationMemberRequestParameters) SetFields(fields *string) {
 func (g *GetOrganizationMemberRequestParameters) SetIncludeFields(includeFields *bool) {
 	g.IncludeFields = includeFields
 	g.require(getOrganizationMemberRequestParametersFieldIncludeFields)
+}
+
+var (
+	getIdentityProviderProvisioningInstructionsRequestParametersFieldLocale = big.NewInt(1 << 0)
+)
+
+type GetIdentityProviderProvisioningInstructionsRequestParameters struct {
+	// The language the instructions should be returned in. Defaults to `en`. If instructions have not yet been translated into the requested locale, `en` is returned.
+	Locale *IdpInstructionsLocaleEnum `json:"-" url:"locale,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetIdentityProviderProvisioningInstructionsRequestParameters) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetLocale sets the Locale field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIdentityProviderProvisioningInstructionsRequestParameters) SetLocale(locale *IdpInstructionsLocaleEnum) {
+	g.Locale = locale
+	g.require(getIdentityProviderProvisioningInstructionsRequestParametersFieldLocale)
+}
+
+var (
+	listOrganizationIdentityProvidersRequestParametersFieldMemberAccessLevel = big.NewInt(1 << 0)
+	listOrganizationIdentityProvidersRequestParametersFieldIsEnabled         = big.NewInt(1 << 1)
+)
+
+type ListOrganizationIdentityProvidersRequestParameters struct {
+	// When present, only connections whose Organization Member Access Level matches one of the provided values are returned. Accepted values are full, limited, readonly and none.
+	MemberAccessLevel []*OrganizationAccessLevelEnum `json:"-" url:"member_access_level,omitempty"`
+	// Filter the returned list by enabled status. When `true`, only enabled items are returned; when `false`, only disabled items; when omitted, all items are returned.
+	IsEnabled *bool `json:"-" url:"is_enabled,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListOrganizationIdentityProvidersRequestParameters) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetMemberAccessLevel sets the MemberAccessLevel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListOrganizationIdentityProvidersRequestParameters) SetMemberAccessLevel(memberAccessLevel []*OrganizationAccessLevelEnum) {
+	l.MemberAccessLevel = memberAccessLevel
+	l.require(listOrganizationIdentityProvidersRequestParametersFieldMemberAccessLevel)
+}
+
+// SetIsEnabled sets the IsEnabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListOrganizationIdentityProvidersRequestParameters) SetIsEnabled(isEnabled *bool) {
+	l.IsEnabled = isEnabled
+	l.require(listOrganizationIdentityProvidersRequestParametersFieldIsEnabled)
 }
 
 var (
@@ -433,10 +562,12 @@ type ListMemberInvitationsRequestParameters struct {
 }
 
 func (l *ListMemberInvitationsRequestParameters) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetFields sets the Fields field and marks it as non-optional;
@@ -497,10 +628,12 @@ type ListOrganizationDomainsRequestParameters struct {
 }
 
 func (l *ListOrganizationDomainsRequestParameters) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetFrom sets the From field and marks it as non-optional;
@@ -542,10 +675,12 @@ type ListOrganizationMembersRequestParameters struct {
 }
 
 func (l *ListOrganizationMembersRequestParameters) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetFields sets the Fields field and marks it as non-optional;
@@ -599,10 +734,12 @@ type ListOrgMemberRolesRequestParameters struct {
 }
 
 func (l *ListOrgMemberRolesRequestParameters) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetFrom sets the From field and marks it as non-optional;
@@ -617,42 +754,6 @@ func (l *ListOrgMemberRolesRequestParameters) SetFrom(from *string) {
 func (l *ListOrgMemberRolesRequestParameters) SetTake(take *int) {
 	l.Take = take
 	l.require(listOrgMemberRolesRequestParametersFieldTake)
-}
-
-var (
-	listOrganizationIdentityProvidersRequestParametersFieldMemberAccessLevel = big.NewInt(1 << 0)
-	listOrganizationIdentityProvidersRequestParametersFieldIsEnabled         = big.NewInt(1 << 1)
-)
-
-type ListOrganizationIdentityProvidersRequestParameters struct {
-	// When present, only connections whose Organization Member Access Level matches one of the provided values are returned. Accepted values are full, limited, readonly and none.
-	MemberAccessLevel []*OrganizationAccessLevelEnum `json:"-" url:"member_access_level,omitempty"`
-	// Filter the returned list by enabled status. When `true`, only enabled items are returned; when `false`, only disabled items; when omitted, all items are returned.
-	IsEnabled *bool `json:"-" url:"is_enabled,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-}
-
-func (l *ListOrganizationIdentityProvidersRequestParameters) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
-	}
-	l.explicitFields.Or(l.explicitFields, field)
-}
-
-// SetMemberAccessLevel sets the MemberAccessLevel field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListOrganizationIdentityProvidersRequestParameters) SetMemberAccessLevel(memberAccessLevel []*OrganizationAccessLevelEnum) {
-	l.MemberAccessLevel = memberAccessLevel
-	l.require(listOrganizationIdentityProvidersRequestParametersFieldMemberAccessLevel)
-}
-
-// SetIsEnabled sets the IsEnabled field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListOrganizationIdentityProvidersRequestParameters) SetIsEnabled(isEnabled *bool) {
-	l.IsEnabled = isEnabled
-	l.require(listOrganizationIdentityProvidersRequestParametersFieldIsEnabled)
 }
 
 var (
@@ -674,10 +775,12 @@ type ListRolesRequestParameters struct {
 }
 
 func (l *ListRolesRequestParameters) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetFrom sets the From field and marks it as non-optional;
@@ -717,10 +820,12 @@ type ListOrganizationUserStoresRequestParameters struct {
 }
 
 func (l *ListOrganizationUserStoresRequestParameters) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetMemberAccessLevel sets the MemberAccessLevel field and marks it as non-optional;
@@ -735,4 +840,102 @@ func (l *ListOrganizationUserStoresRequestParameters) SetMemberAccessLevel(membe
 func (l *ListOrganizationUserStoresRequestParameters) SetIsEnabled(isEnabled *bool) {
 	l.IsEnabled = isEnabled
 	l.require(listOrganizationUserStoresRequestParametersFieldIsEnabled)
+}
+
+var (
+	updateDirectoryProvisioningRequestContentFieldSynchronizeAutomatically = big.NewInt(1 << 0)
+)
+
+type UpdateDirectoryProvisioningRequestContent struct {
+	// Enable or disable periodic automatic synchronization.
+	SynchronizeAutomatically *bool `json:"synchronize_automatically,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdateDirectoryProvisioningRequestContent) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetSynchronizeAutomatically sets the SynchronizeAutomatically field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateDirectoryProvisioningRequestContent) SetSynchronizeAutomatically(synchronizeAutomatically *bool) {
+	u.SynchronizeAutomatically = synchronizeAutomatically
+	u.require(updateDirectoryProvisioningRequestContentFieldSynchronizeAutomatically)
+}
+
+func (u *UpdateDirectoryProvisioningRequestContent) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateDirectoryProvisioningRequestContent
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpdateDirectoryProvisioningRequestContent(body)
+	return nil
+}
+
+func (u *UpdateDirectoryProvisioningRequestContent) MarshalJSON() ([]byte, error) {
+	type embed UpdateDirectoryProvisioningRequestContent
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	updateOrganizationDomainRequestContentFieldUseForOrganizationDiscovery = big.NewInt(1 << 0)
+)
+
+type UpdateOrganizationDomainRequestContent struct {
+	// Whether the domain is used for organization discovery. Must be one of the `allowed_values` configured in the Organization Template.
+	UseForOrganizationDiscovery bool `json:"use_for_organization_discovery" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdateOrganizationDomainRequestContent) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetUseForOrganizationDiscovery sets the UseForOrganizationDiscovery field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateOrganizationDomainRequestContent) SetUseForOrganizationDiscovery(useForOrganizationDiscovery bool) {
+	u.UseForOrganizationDiscovery = useForOrganizationDiscovery
+	u.require(updateOrganizationDomainRequestContentFieldUseForOrganizationDiscovery)
+}
+
+func (u *UpdateOrganizationDomainRequestContent) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateOrganizationDomainRequestContent
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpdateOrganizationDomainRequestContent(body)
+	return nil
+}
+
+func (u *UpdateOrganizationDomainRequestContent) MarshalJSON() ([]byte, error) {
+	type embed UpdateOrganizationDomainRequestContent
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

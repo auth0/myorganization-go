@@ -29,4 +29,9 @@ var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{
 			APIError: apiError,
 		}
 	},
+	400: func(apiError *core.APIError) error {
+		return &myorganization.BadRequestError{
+			APIError: apiError,
+		}
+	},
 }
