@@ -608,3 +608,56 @@ func TestE2E_HeadersThroughGeneratedClient(t *testing.T) {
 	assert.Empty(t, capturedHeaders.Get("X-Fern-SDK-Name"))
 	assert.Empty(t, capturedHeaders.Get("X-Fern-SDK-Version"))
 }
+
+// --- Token Func ---
+
+func TestNew_WithTokenFunc(t *testing.T) {
+	var capturedAuth string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		capturedAuth = r.Header.Get("Authorization")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+
+	c, err := New("mytenant.auth0.com",
+		option.WithTokenFunc(func() (string, error) { return "func-token", nil }),
+		option.WithBaseURL(server.URL),
+	)
+	require.NoError(t, err)
+
+	_, _ = c.OrganizationDetails.Get(context.Background())
+	assert.Equal(t, "Bearer func-token", capturedAuth)
+}
+
+func TestNew_TokenFuncAndStaticToken(t *testing.T) {
+	_, err := New("mytenant.auth0.com",
+		option.WithTokenFunc(func() (string, error) { return "func-token", nil }),
+		option.WithStaticToken("tok"),
+	)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "only one authentication mode")
+}
+
+// --- Without Retries ---
+
+func TestNew_WithoutRetries(t *testing.T) {
+	var calls int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer server.Close()
+
+	c, err := New("mytenant.auth0.com",
+		option.WithStaticToken("tok"),
+		option.WithBaseURL(server.URL),
+		option.WithoutRetries(),
+	)
+	require.NoError(t, err)
+
+	_, err = c.OrganizationDetails.Get(context.Background())
+	require.Error(t, err)
+	assert.Equal(t, 1, calls)
+}

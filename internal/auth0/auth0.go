@@ -51,6 +51,7 @@ func ValidateOptions(domain string, options *core.RequestOptions) error {
 	hasPrivateKeyJWT := options.PrivateKeyPEM != ""
 	hasStaticToken := options.Token != ""
 	hasTokenSource := options.TokenSource != nil
+	hasTokenFunc := options.TokenFunc != nil
 
 	// ClientID alone (without ClientSecret or PrivateKeyPEM) looks like
 	// an incomplete client credentials config.
@@ -70,12 +71,15 @@ func ValidateOptions(domain string, options *core.RequestOptions) error {
 	if hasTokenSource {
 		count++
 	}
+	if hasTokenFunc {
+		count++
+	}
 
 	if count > 1 {
-		return errors.New("auth0: only one authentication mode may be used (client credentials, private key JWT, token source, or static token)")
+		return errors.New("auth0: only one authentication mode may be used (client credentials, private key JWT, token source, token func, or static token)")
 	}
 	if count == 0 {
-		return errors.New("auth0: must provide either client credentials (WithClientCredentials), private key JWT (WithPrivateKeyJWT), a token source (WithTokenSource), or a static token (WithStaticToken/WithToken)")
+		return errors.New("auth0: must provide either client credentials (WithClientCredentials), private key JWT (WithPrivateKeyJWT), a token source (WithTokenSource), a token func (WithTokenFunc), or a static token (WithStaticToken/WithToken)")
 	}
 	if hasClientCredentials || hasOrphanClientID {
 		if options.ClientID == "" {
