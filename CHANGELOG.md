@@ -1,5 +1,29 @@
 # Change Log
 
+## [v2.1.0](https://github.com/auth0/myorganization-go/tree/v2.1.0) (2026-12-09)
+[Full Changelog](https://github.com/auth0/myorganization-go/compare/v2.0.0...v2.1.0)
+
+**Breaking Changes**
+- Moved `Delete` from `OrganizationDetails` to `Organization`, following the move of the delete endpoint from the Beta API to the EA API. Replace `client.OrganizationDetails.Delete(ctx)` with `client.Organization.Delete(ctx)`. The request itself is unchanged [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- Removed the `ID` and `AccessLevel` fields from the identity provider request types `IdpAdfsRequest`, `IdpGoogleAppsRequest`, `IdpOidcRequest`, `IdpOktaRequest`, `IdpPingFederateRequest`, `IdpSamlpRequest`, and `IdpWaadRequest`. Code that sets these fields on a create request will no longer compile [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- Raised the minimum supported Go version to 1.26. `go.mod` now declares `go 1.26.0` [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+
+**Added**
+- feat: add `Organization.IdentityProviders.DirectoryProvisioning` with `Get`, `Create`, `Delete`, `Update`, and `Verify`, along with the `DirectoryProvisioningConfig`, `CreateDirectoryProvisioningResponseContent`, `UpdateDirectoryProvisioningRequestContent`, and `VerifyDirectoryProvisioningResponseContent` types [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `Organization.IdentityProviders.Tests` with `Create` and `Get` for starting an identity provider test and reading its status, along with the `CreateIdpTestResponseContent` and `GetIdpTestResponseContent` types [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `Organization.Configuration.IdentityProviderInstructions.Get` and `Organization.Configuration.IdentityProviderProvisioningInstructions.Get`, both with an optional `Locale` [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `Organization.Domains.Update` with `UpdateOrganizationDomainRequestContent` for updating `use_for_organization_discovery` [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `Organization.IdentityProviders.Provisioning.SCIMTokens.Get` for retrieving the metadata of a single SCIM token [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `UseForOrganizationDiscovery` and `IdentityProviderAssociation` to `OrgDomain`, and `UseForOrganizationDiscovery` to `CreateOrganizationDomainRequestContent` [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `OrganizationDeletionBehavior` (`OrganizationDeletionBehaviorEnum`) to `GetConfigurationResponseContent` [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `UserAttributes` and `DomainAliasesConfig` to the identity provider config types, and a `GoogleWorkspace` option to the provisioning configuration [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add the `WithTenantDomain`, `WithTokenFunc`, `WithoutRetries`, `WithMaxStreamReconnectAttempts`, and `WithoutStreamReconnection` request options [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `GetBody` to every error type, and map `400` to `BadRequestError` in the configuration `ErrorCodes` [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+
+**Changed**
+- `client.New` now accepts `WithTokenFunc` as an authentication mode and honors `WithoutRetries` [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+- Updated the Go toolchain to `go1.26.11`, which clears the standard library advisories reported by `govulncheck` against `go1.25.14` [\#31](https://github.com/auth0/myorganization-go/pull/31) ([fern-api[bot]](https://github.com/apps/fern-api))
+
 ## [v2.0.0](https://github.com/auth0/myorganization-go/tree/v2.0.0) (2026-09-17)
 
 This is a major release that adds Organization user stores and member invitation roles, introduces bulk invitation revocation, and expands filtering on several list endpoints. It also changes the Go module path to `github.com/auth0/myorganization-go/v2`, so it requires updating your imports. Please review the breaking changes and the migration guide below before upgrading.
