@@ -28,6 +28,15 @@ type RequestOptions struct {
 	MaxAttempts     uint
 	MaxBufSize      int
 	Token           string
+	TokenFunc       func() (string, error)
+	TenantDomain    string
+
+	// DisableRetries turns off HTTP-level retries for the request.
+	DisableRetries bool
+
+	// Stream reconnection options. They only apply to resumable streaming endpoints.
+	MaxStreamReconnectAttempts uint
+	DisableStreamReconnection  bool
 
 	// Auth options (non-generated).
 	ClientID         string
@@ -67,8 +76,16 @@ func NewRequestOptions(opts ...RequestOption) *RequestOptions {
 // for the request(s).
 func (r *RequestOptions) ToHeader() http.Header {
 	header := r.cloneHeader()
-	if r.Token != "" {
-		header.Set("Authorization", "Bearer "+r.Token)
+	token := r.Token
+	if token == "" && r.TokenFunc != nil {
+		// ToHeader cannot return an error, so a failing TokenFunc results in
+		// the request being sent without an Authorization header.
+		if t, err := r.TokenFunc(); err == nil {
+			token = t
+		}
+	}
+	if token != "" {
+		header.Set("Authorization", "Bearer "+token)
 	}
 	return header
 }
@@ -148,4 +165,45 @@ type TokenOption struct {
 
 func (t *TokenOption) applyRequestOptions(opts *RequestOptions) {
 	opts.Token = t.Token
+}
+
+// TokenFuncOption implements the RequestOption interface.
+type TokenFuncOption struct {
+	TokenFunc func() (string, error)
+}
+
+func (t *TokenFuncOption) applyRequestOptions(opts *RequestOptions) {
+	opts.TokenFunc = t.TokenFunc
+}
+
+// TenantDomainOption implements the RequestOption interface.
+type TenantDomainOption struct {
+	TenantDomain string
+}
+
+func (t *TenantDomainOption) applyRequestOptions(opts *RequestOptions) {
+	opts.TenantDomain = t.TenantDomain
+}
+
+// WithoutRetriesOption implements the RequestOption interface.
+type WithoutRetriesOption struct{}
+
+func (w *WithoutRetriesOption) applyRequestOptions(opts *RequestOptions) {
+	opts.DisableRetries = true
+}
+
+// MaxStreamReconnectAttemptsOption implements the RequestOption interface.
+type MaxStreamReconnectAttemptsOption struct {
+	MaxStreamReconnectAttempts uint
+}
+
+func (m *MaxStreamReconnectAttemptsOption) applyRequestOptions(opts *RequestOptions) {
+	opts.MaxStreamReconnectAttempts = m.MaxStreamReconnectAttempts
+}
+
+// WithoutStreamReconnectionOption implements the RequestOption interface.
+type WithoutStreamReconnectionOption struct{}
+
+func (w *WithoutStreamReconnectionOption) applyRequestOptions(opts *RequestOptions) {
+	opts.DisableStreamReconnection = true
 }

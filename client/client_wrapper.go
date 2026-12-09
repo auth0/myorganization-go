@@ -18,6 +18,7 @@ import (
 //   - option.WithPrivateKeyJWT(ctx, clientID, privateKeyPEM, alg) — Private Key JWT
 //   - option.WithTokenSource(tokenSource) — custom oauth2.TokenSource
 //   - option.WithStaticToken(token) or option.WithToken(token) — static bearer token
+//   - option.WithTokenFunc(fn) — bearer token resolved on every request
 func New(domain string, opts ...option.RequestOption) (*MyOrganization, error) {
 	options := core.NewRequestOptions(opts...)
 
@@ -57,8 +58,14 @@ func New(domain string, opts ...option.RequestOption) (*MyOrganization, error) {
 	if options.MaxAttempts > 0 {
 		fernOpts = append(fernOpts, option.WithMaxAttempts(options.MaxAttempts))
 	}
+	if options.DisableRetries {
+		fernOpts = append(fernOpts, option.WithoutRetries())
+	}
 	if options.Token != "" {
 		fernOpts = append(fernOpts, option.WithToken(options.Token))
+	}
+	if options.TokenFunc != nil {
+		fernOpts = append(fernOpts, option.WithTokenFunc(options.TokenFunc))
 	}
 	if len(options.HTTPHeader) > 0 {
 		fernOpts = append(fernOpts, option.WithHTTPHeader(options.HTTPHeader))

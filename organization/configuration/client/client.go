@@ -9,12 +9,16 @@ import (
 	core "github.com/auth0/myorganization-go/v2/core"
 	internal "github.com/auth0/myorganization-go/v2/internal"
 	option "github.com/auth0/myorganization-go/v2/option"
+	identityproviderinstructions "github.com/auth0/myorganization-go/v2/organization/configuration/identityproviderinstructions"
+	identityproviderprovisioninginstructions "github.com/auth0/myorganization-go/v2/organization/configuration/identityproviderprovisioninginstructions"
 	identityproviders "github.com/auth0/myorganization-go/v2/organization/configuration/identityproviders"
 )
 
 type Client struct {
-	WithRawResponse   *RawClient
-	IdentityProviders *identityproviders.Client
+	WithRawResponse                          *RawClient
+	IdentityProviders                        *identityproviders.Client
+	IdentityProviderInstructions             *identityproviderinstructions.Client
+	IdentityProviderProvisioningInstructions *identityproviderprovisioninginstructions.Client
 
 	options *core.RequestOptions
 	baseURL string
@@ -23,20 +27,29 @@ type Client struct {
 
 func NewClient(options *core.RequestOptions) *Client {
 	return &Client{
-		IdentityProviders: identityproviders.NewClient(options),
-		WithRawResponse:   NewRawClient(options),
-		options:           options,
-		baseURL:           options.BaseURL,
+		IdentityProviders:                        identityproviders.NewClient(options),
+		IdentityProviderInstructions:             identityproviderinstructions.NewClient(options),
+		IdentityProviderProvisioningInstructions: identityproviderprovisioninginstructions.NewClient(options),
+		WithRawResponse:                          NewRawClient(options),
+		options:                                  options,
+		baseURL:                                  options.BaseURL,
 		caller: internal.NewCaller(
 			&internal.CallerParams{
-				Client:      options.HTTPClient,
-				MaxAttempts: options.MaxAttempts,
+				Client:         options.HTTPClient,
+				MaxAttempts:    options.MaxAttempts,
+				DisableRetries: options.DisableRetries,
 			},
 		),
 	}
 }
 
-// Retrieve the My Organization API configuration. Returns only the `connection_deletion_behavior` and `allowed_strategies`. Identifier attributes such as `user_attribute_profile_id` and `connection_profile_id` are not included. Cache this information, as it does not change frequently.
+// Retrieve the My Organization API configuration. Returns the `allowed_strategies`, `connection_deletion_behavior`, `organization_deletion_behavior`, and (when enabled) `third_party_client_access` settings. Identifier attributes such as `user_attribute_profile_id` and `connection_profile_id` are not included. Cache this information, as it does not change frequently.
+//
+// Example:
+//
+//	client.Organization.Configuration.Get(
+//	    context.TODO(),
+//	)
 func (c *Client) Get(
 	ctx context.Context,
 	opts ...option.RequestOption,
