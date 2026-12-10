@@ -23,17 +23,17 @@ jobs:
 
       - name: Get version
         id: get_version
-        uses: ./.github/actions/get-version
+        uses: auth0/sdk-actions/common/get-version@0a700ad53db5b362d58f547c7a73127e7ad85090 # v0.2.0
 
       - name: Get prerelease
         id: get_prerelease
-        uses: ./.github/actions/get-prerelease
+        uses: auth0/sdk-actions/common/get-prerelease@0a700ad53db5b362d58f547c7a73127e7ad85090 # v0.2.0
         with:
           version: ${{ steps.get_version.outputs.version }}
 
       - name: Get release notes
         id: get_release_notes
-        uses: ./.github/actions/get-release-notes
+        uses: auth0/sdk-actions/common/get-release-notes@0a700ad53db5b362d58f547c7a73127e7ad85090 # v0.2.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: ${{ steps.get_version.outputs.version }}
@@ -42,7 +42,7 @@ jobs:
 
       - name: Check if tag exists
         id: tag_exists
-        uses: ./.github/actions/tag-exists
+        uses: auth0/sdk-actions/common/tag-exists@0a700ad53db5b362d58f547c7a73127e7ad85090 # v0.2.0
         with:
           tag: ${{ steps.get_version.outputs.version }}
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -54,7 +54,7 @@ jobs:
           exit 1
 
       - name: Create release
-        uses: ./.github/actions/release-create
+        uses: auth0/sdk-actions/common/release-create@0a700ad53db5b362d58f547c7a73127e7ad85090 # v0.2.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           name: ${{ steps.get_version.outputs.version }}
