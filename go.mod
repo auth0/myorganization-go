@@ -7,7 +7,7 @@ toolchain go1.26.11
 require github.com/google/uuid v1.6.0
 
 require (
-	github.com/lestrrat-go/jwx/v3 v3.5.1
+	github.com/lestrrat-go/jwx/v3 v3.6.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/oauth2 v0.38.0
 )
